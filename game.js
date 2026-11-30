@@ -33,7 +33,17 @@ const chants = [
   '你啲歪理一大堆，排晒隊去橋底吹風啦！',
   '冇人問你攞意見，你把口就識得自動開工！',
   '你最叻加鹽加醋，真相出嚟就即刻收聲！',
-  '是非戲影到呢度，收工啦，唔使返場！'
+  '是非戲影到呢度，收工啦，唔使返場！',
+  '屌，講咁撚多廢話，你自己聽唔聽得落去呀？',
+  '扮到鬼咁撚正氣，轉個頭又喺度搞小動作！',
+  '你啲是非多撚到成地都係，自己掃返乾淨啦！',
+  '你啲陰招都幾撚離譜，仲好意思扮無辜？',
+  '唔好再喺度鳩噏啦，有料就攞證據出嚟！',
+  '你啲大話假撚到連張紙都兜唔住！',
+  '成日扮撚晒大佬，原來得把口識開工！',
+  '屌，呢齣爛戲我睇夠喇，收皮啦！',
+  '你以為啲花臣好撚高明？一早畀人睇穿晒啦！',
+  '收埋你嗰堆撚樣歪理啦，我冇興趣同你嘥時間！'
 ];
 let chantDeck = [];
 let lastChant;
@@ -61,13 +71,21 @@ let sound = true;
 let audio;
 
 function cantoneseVoice() {
-  return synth?.getVoices().find(({lang, localService}) =>
-    localService && /^(yue(?:-|$)|zh[-_]hk$)/i.test(lang));
+  const voices = synth?.getVoices().filter(({lang, localService}) =>
+    localService && /^(yue(?:[-_]|$)|zh(?:[-_]Hant)?[-_]HK$)/i.test(lang)) ?? [];
+  const isSiri = ({name, voiceURI}) => /siri/i.test(name + ' ' + voiceURI);
+  const isHongKong = ({lang}) => /[-_]HK$/i.test(lang);
+  return voices.find((voice) => isHongKong(voice) && isSiri(voice))
+    ?? voices.find(isSiri)
+    ?? voices.find(isHongKong)
+    ?? voices[0];
 }
 
 function updateVoiceStatus() {
-  get('voice-status').textContent = sound && !cantoneseVoice()
-    ? '未偵測到本機粵語聲線 · 有音效同字幕' : '';
+  const voice = sound && cantoneseVoice();
+  get('voice-status').textContent = voice
+    ? '粵語聲線 · ' + voice.name
+    : sound ? '未偵測到本機粵語聲線 · 有音效同字幕' : '';
 }
 
 function stopSpeech() {
