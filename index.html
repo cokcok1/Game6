@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 <title>鵝頸橋打小人</title>
-<script src="game.js" defer></script>
+<script src="game.js?v=1.1.0" defer></script>
 </head>
 <body>
 <main class="cabinet">
@@ -26,7 +26,7 @@
 </section>
 <section id="play" class="screen" hidden>
 <h2 tabindex="-1" id="play-title">撳紙人嘅頭、手、腳</h2>
-<div class="meter"><progress id="progress" max="9" value="0" aria-label="拍打次數"></progress><span id="count">0 / 9</span></div>
+<div class="meter"><span id="count">已拍 0 下</span></div>
 <div class="stage" id="stage">
 <div class="paper" id="doll">
 <bdi id="paper-name"></bdi>
@@ -40,7 +40,7 @@
 <div class="brick"></div>
 </div>
 <p class="caption" id="caption" aria-live="polite"></p>
-<button id="finish" class="primary" type="button" hidden>送走小人</button>
+<button id="finish" class="primary" type="button">送走小人</button>
 <button id="back" class="quiet" type="button">重新寫名</button>
 </section>
 <section id="end" class="screen" hidden>
@@ -48,7 +48,7 @@
 <h2 id="blessing" tabindex="-1">是非走，<br>貴人到！</h2>
 <button id="again" class="primary" type="button">再玩一次</button>
 </section>
-<footer><span id="voice-status" role="status"></span><span>v1.0.0</span></footer>
+<footer><span id="voice-status" role="status"></span><span>v1.1.0</span></footer>
 </main>
 </body>
 </html>

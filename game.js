@@ -3,12 +3,57 @@ const screens = ['write', 'play', 'end'];
 const nickname = get('nickname');
 const targets = [...document.querySelectorAll('.target')];
 const synth = window.speechSynthesis;
-const limit = 9;
-const lines = {
-  head: '打你個小人頭，從今唔使再發愁。',
-  hand: '打你隻小人手，打到是非快啲走。',
-  foot: '打你隻小人腳，行開幾步唔好約。'
-};
+const chants = [
+  '打走你把是非口，講多十句都冇人受！',
+  '搬弄是非當本事，轉個頭就畀人睇穿晒！',
+  '以為自己好巴閉，原來得把口最響！',
+  '你啲陰招咁老土，連橋底阿婆都話悶！',
+  '扮晒無辜講大話，照一照鏡就穿煲！',
+  '你啲是非一籮籮，倒落垃圾桶啱啱好！',
+  '背脊講人咁叻，當面一句都講唔出！',
+  '扮好人扮到咁肉酸，連張紙都頂你唔順！',
+  '你啲小動作咁多，叻極咪又係得個嘈！',
+  '你有你喺度演，我有我熄機走人！',
+  '口甜舌滑扮老友，一轉身就露底喇！',
+  '一日到黑玩挑撥，最後得返自己同自己嘈！',
+  '講大話講到咁入戲，自己信晒都冇人陪你信！',
+  '專喺暗角搞是非，一見光就冇戲唱！',
+  '想搶功勞扮大佬，先睇吓有冇人肯跟你！',
+  '你啲說話兜十個圈，行到尾都係廢話！',
+  '成日想睇人出醜，最搶鏡嗰個咪就係你！',
+  '你啲花臣收返埋，出嚟獻世真係多餘！',
+  '你話自己冇份搞，點解句句都係你傳出嚟？',
+  '口口聲聲為人好，最想著數嗰個係邊個？',
+  '有料就攞料出嚟，冇料就收一收把聲！',
+  '你嗰啲假好意，留返畀自己慢慢嘆！',
+  '一味踩低人抬高自己，企幾高都遮唔住你個樣！',
+  '你以為自己係主角，原來大家早就轉咗台！',
+  '借人個名去吹水，講到尾得你自己尷尬！',
+  '講完大話仲扮忙，你套戲真係唔值得睇第二次！',
+  '你啲歪理一大堆，排晒隊去橋底吹風啦！',
+  '冇人問你攞意見，你把口就識得自動開工！',
+  '你最叻加鹽加醋，真相出嚟就即刻收聲！',
+  '是非戲影到呢度，收工啦，唔使返場！'
+];
+let chantDeck = [];
+let lastChant;
+
+function drawChant() {
+  if (!chantDeck.length) {
+    chantDeck = [...chants];
+    for (let i = chantDeck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chantDeck[i], chantDeck[j]] = [chantDeck[j], chantDeck[i]];
+    }
+    const end = chantDeck.length - 1;
+    if (chantDeck[end] === lastChant) {
+      [chantDeck[end], chantDeck[0]] = [chantDeck[0], chantDeck[end]];
+    }
+  }
+  lastChant = chantDeck.pop();
+  return lastChant;
+}
+
 let hits = 0;
 let activeSpeech;
 let pendingLine;
@@ -109,10 +154,7 @@ get('name-form').addEventListener('submit', (event) => {
   get('paper-name').textContent = name;
   get('caption').textContent = '寫好喇。今日要打嘅小人係 ' + name + '！';
   hits = 0;
-  get('progress').value = 0;
-  get('count').textContent = '0 / ' + limit;
-  get('finish').hidden = true;
-  targets.forEach((target) => { target.disabled = false; });
+  get('count').textContent = '已拍 0 下';
   show('play', 'play-title');
   say(get('caption').textContent);
 });
@@ -125,23 +167,17 @@ function animate(element, name) {
 
 for (const target of targets) {
   target.addEventListener('click', () => {
-    if (hits >= limit || get('play').hidden) return;
-    const {part} = target.dataset;
+    if (get('play').hidden) return;
     const shoe = get('shoe');
     shoe.style.left = getComputedStyle(target).left;
     shoe.style.top = getComputedStyle(target).top;
     animate(shoe, 'swing');
     animate(get('doll'), 'shake');
     knock();
-    get('progress').value = ++hits;
-    get('count').textContent = hits + ' / ' + limit;
-    get('caption').textContent = lines[part];
-    say(lines[part], true);
-    if (hits === limit) {
-      get('finish').hidden = false;
-      targets.forEach((button) => { button.disabled = true; });
-      get('finish').focus();
-    }
+    get('count').textContent = '已拍 ' + (++hits) + ' 下';
+    const chant = drawChant();
+    get('caption').textContent = chant;
+    say(chant, true);
   });
 }
 

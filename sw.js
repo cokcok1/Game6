@@ -1,5 +1,5 @@
-const version = 'ngo-geng-kiu-v1.0.0';
-const files = ['./', './index.html', './style.css', './game.js', './street.webp',
+const version = 'ngo-geng-kiu-v1.1.0';
+const files = ['./', './index.html', './style.css', './game.js?v=1.1.0', './street.webp',
   './icon-192.png', './icon-512.png', './manifest.webmanifest'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(version).then((cache) => cache.addAll(files)));
