@@ -180,33 +180,20 @@ let pendingLine;
 let sound = true;
 let audio;
 
-function localCantoneseVoices() {
-  return synth?.getVoices().filter(({lang, localService}) =>
-    localService && /^(yue(?:[-_]|$)|zh(?:[-_]Hant)?[-_]HK$)/i.test(lang)) ?? [];
-}
-
-function voiceRank(voice) {
-  const label = voice.name + ' ' + voice.voiceURI;
-  const siri = /siri/i.test(label);
-  const hongKong = /[-_]HK$/i.test(voice.lang);
-  const voiceTwo = /(?:voice|聲音|siri)[ ._-]*2(?!\d)/i.test(label);
-  if (siri && voiceTwo && hongKong) return 0;
-  if (siri && voiceTwo) return 1;
-  if (siri && hongKong) return 2;
-  if (siri) return 3;
-  return hongKong ? 4 : 5;
-}
+const speechLang = 'zh-HK';
 
 function cantoneseVoice() {
-  const voices = localCantoneseVoices();
-  return voices.sort((a, b) => voiceRank(a) - voiceRank(b))[0];
+  const voices = synth?.getVoices() ?? [];
+  return voices.find((voice) => voice.lang === speechLang &&
+    ['Sin-ji', 'HiuMaan', 'Female', '女'].some((label) => voice.name.includes(label)))
+    ?? voices.find((voice) => voice.lang === speechLang || voice.lang === 'zh_HK');
 }
 
 function updateVoiceStatus() {
   const voice = cantoneseVoice();
   get('voice-status').textContent = voice
     ? '粵語聲線 · ' + voice.name
-    : '未偵測到本機粵語聲線 · 有音效同字幕';
+    : synth ? '粵語聲線 · 瀏覽器預設' : '此瀏覽器未支援朗讀 · 有音效同字幕';
 }
 
 function stopSpeech() {
@@ -216,17 +203,17 @@ function stopSpeech() {
 }
 
 function say(message, wait = false) {
-  const voice = sound && cantoneseVoice();
-  if (!voice) return;
+  if (!sound || !synth || typeof SpeechSynthesisUtterance !== 'function') return;
+  const voice = cantoneseVoice();
   if (wait && activeSpeech) {
     pendingLine = message;
     return;
   }
   stopSpeech();
   const speech = new SpeechSynthesisUtterance(message);
-  speech.voice = voice;
-  speech.lang = voice.lang;
-  speech.rate = 0.95;
+  if (voice) speech.voice = voice;
+  speech.lang = speechLang;
+  speech.rate = 1.0;
   activeSpeech = speech;
   const advance = () => {
     if (activeSpeech !== speech) return;
