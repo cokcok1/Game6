@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=1.3.0">
 <title>鵝頸橋打小人</title>
-<script src="game.js?v=1.2.0" defer></script>
+<script src="game.js?v=1.3.0" defer></script>
 </head>
 <body>
 <main class="cabinet">
@@ -48,7 +48,15 @@
 <h2 id="blessing" tabindex="-1">是非走，<br>貴人到！</h2>
 <button id="again" class="primary" type="button">再玩一次</button>
 </section>
-<footer><span id="voice-status" role="status"></span><span>v1.2.0</span></footer>
+<details class="voice-settings">
+<summary>粵語聲線及試聽</summary>
+<div class="voice-controls">
+<label for="voice-select">揀聲線</label>
+<select id="voice-select"><option value="">自動（優先香港 Siri 聲音 2）</option></select>
+<button id="voice-test" class="quiet" type="button">試聽</button>
+</div>
+</details>
+<footer><span id="voice-status" role="status"></span><span>v1.3.0</span></footer>
 </main>
 </body>
 </html>

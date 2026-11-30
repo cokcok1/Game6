@@ -43,7 +43,17 @@ const chants = [
   '成日扮撚晒大佬，原來得把口識開工！',
   '屌，呢齣爛戲我睇夠喇，收皮啦！',
   '你以為啲花臣好撚高明？一早畀人睇穿晒啦！',
-  '收埋你嗰堆撚樣歪理啦，我冇興趣同你嘥時間！'
+  '收埋你嗰堆撚樣歪理啦，我冇興趣同你嘥時間！',
+  '你啲陰招連標點符號都識，係你仲以為冇人識！',
+  '你把口咁撚多料，點解一問證據就冇晒訊號？',
+  '你套戲最精彩嗰幕，就係你以為自己演得好嗰幕！',
+  '屌，講大話都唔夾口供，你對自己份工可唔可以認真啲？',
+  '你唔係高深莫測，你係講咗成晚都冇重點呀！',
+  '咁撚鍾意喺背後講，轉過身啦，收音清楚啲！',
+  '做人做到連道歉都要加句但係，你把口真係冇得頂！',
+  '你攞正義做招牌，入到間舖原來賣緊自己嘅著數！',
+  '你咁撚鍾意攞彩，點解一到埋單就唔見影？',
+  '想兜就兜少兩個圈啦，我睇你兜都嫌攰！'
 ];
 let chantDeck = [];
 let lastChant;
@@ -70,22 +80,53 @@ let pendingLine;
 let sound = true;
 let audio;
 
-function cantoneseVoice() {
-  const voices = synth?.getVoices().filter(({lang, localService}) =>
+const voiceSelect = get('voice-select');
+
+function localCantoneseVoices() {
+  return synth?.getVoices().filter(({lang, localService}) =>
     localService && /^(yue(?:[-_]|$)|zh(?:[-_]Hant)?[-_]HK$)/i.test(lang)) ?? [];
-  const isSiri = ({name, voiceURI}) => /siri/i.test(name + ' ' + voiceURI);
-  const isHongKong = ({lang}) => /[-_]HK$/i.test(lang);
-  return voices.find((voice) => isHongKong(voice) && isSiri(voice))
-    ?? voices.find(isSiri)
-    ?? voices.find(isHongKong)
-    ?? voices[0];
+}
+
+function voiceKey(voice) {
+  return voice.voiceURI || voice.name;
+}
+
+function voiceRank(voice) {
+  const label = voice.name + ' ' + voice.voiceURI;
+  const siri = /siri/i.test(label);
+  const hongKong = /[-_]HK$/i.test(voice.lang);
+  const voiceTwo = /(?:voice|聲音|siri)[ ._-]*2(?!\d)/i.test(label);
+  if (siri && voiceTwo && hongKong) return 0;
+  if (siri && voiceTwo) return 1;
+  if (siri && hongKong) return 2;
+  if (siri) return 3;
+  return hongKong ? 4 : 5;
+}
+
+function cantoneseVoice() {
+  const voices = localCantoneseVoices();
+  return voices.find((voice) => voiceKey(voice) === voiceSelect.value)
+    ?? voices.sort((a, b) => voiceRank(a) - voiceRank(b))[0];
+}
+
+function refreshVoices() {
+  const selected = voiceSelect.value;
+  for (const option of [...voiceSelect.options].slice(1)) option.remove();
+  for (const voice of localCantoneseVoices()) {
+    voiceSelect.add(new Option(voice.name, voiceKey(voice)));
+  }
+  if ([...voiceSelect.options].some((option) => option.value === selected)) {
+    voiceSelect.value = selected;
+  }
+  updateVoiceStatus();
 }
 
 function updateVoiceStatus() {
-  const voice = sound && cantoneseVoice();
+  const voice = cantoneseVoice();
+  get('voice-test').disabled = !sound || !voice;
   get('voice-status').textContent = voice
     ? '粵語聲線 · ' + voice.name
-    : sound ? '未偵測到本機粵語聲線 · 有音效同字幕' : '';
+    : '未偵測到本機粵語聲線 · 有音效同字幕';
 }
 
 function stopSpeech() {
@@ -224,8 +265,13 @@ get('sound').addEventListener('click', () => {
 });
 get('again').addEventListener('click', restart);
 get('back').addEventListener('click', restart);
-synth?.addEventListener('voiceschanged', updateVoiceStatus);
-updateVoiceStatus();
+voiceSelect.addEventListener('change', () => {
+  stopSpeech();
+  updateVoiceStatus();
+});
+get('voice-test').addEventListener('click', () => say('呢度係鵝頸橋，試吓呢把聲啱唔啱聽。'));
+synth?.addEventListener('voiceschanged', refreshVoices);
+refreshVoices();
 
 if ('serviceWorker' in navigator && /https?:/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.warn));

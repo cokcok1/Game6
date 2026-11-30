@@ -49,3 +49,10 @@ progress{accent-color:#f19b57;width:8rem}
 @keyframes fall{to{transform:translate(2rem,110dvh) rotate(430deg)}}
 @media(min-width:650px){.cabinet{min-height:min(54rem,100dvh);border-inline:1px solid #e6b37855;box-shadow:0 0 5rem #000a}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+
+.voice-settings{margin-top:1rem;background:#131b1ced;border:1px solid #c3925d;border-radius:.45rem;padding:.15rem .75rem}
+.voice-settings summary{cursor:pointer;min-height:44px;align-content:center;font-weight:750}
+.voice-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;padding-bottom:.65rem}
+.voice-controls label{grid-column:1/-1;font-size:.95rem;margin:0}
+.voice-controls select{font:inherit;min-width:0;min-height:44px;padding:.25rem;border-radius:.35rem}
+#voice-test:disabled{opacity:.5;cursor:default}
